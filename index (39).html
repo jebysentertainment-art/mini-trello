@@ -1,0 +1,137 @@
+<html>
+<head>
+  <title>Mini Trello - Gestor de Proyectos Ágiles</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #eef2f7;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    #contenedor {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .columna {
+      width: 32%;
+      background: #fff;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .columna h2 {
+      text-align: center;
+      color: #34495e;
+    }
+
+    .tarea {
+      background: #3498db;
+      color: white;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      cursor: grab;
+    }
+
+    .tarea:hover {
+      background: #2980b9;
+    }
+
+    #addBtn {
+      padding: 12px 20px;
+      background: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    #addBtn:hover {
+      background: #1e8449;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Mini Trello – Gestor de Proyectos Ágiles</h1>
+
+<button id="addBtn" onclick="agregarTarea()">Agregar nueva tarea</button>
+
+<div id="contenedor">
+  <div class="columna" id="pendiente">
+    <h2>Pendiente</h2>
+  </div>
+
+  <div class="columna" id="progreso">
+    <h2>En Progreso</h2>
+  </div>
+
+  <div class="columna" id="completado">
+    <h2>Completado</h2>
+  </div>
+</div>
+
+<script>
+  let columnas = ["pendiente", "progreso", "completado"];
+
+  // Cargar desde almacenamiento local
+  window.onload = function(){
+    columnas.forEach(col => {
+      let guardado = localStorage.getItem(col);
+      if (guardado) {
+        document.getElementById(col).innerHTML += guardado;
+      }
+    });
+  };
+
+  function guardarDatos(){
+    columnas.forEach(col => {
+      let contenido = document.getElementById(col).innerHTML;
+      localStorage.setItem(col, contenido);
+    });
+  }
+
+  function agregarTarea(){
+    let texto = prompt("Ingrese el título de la tarea:");
+    if (!texto) return;
+
+    let tarea = `<div class='tarea' onclick='moverTarea(this)'>${texto}</div>`;
+
+    document.getElementById("pendiente").innerHTML += tarea;
+    guardarDatos();
+  }
+
+  function moverTarea(tarea){
+    let col = tarea.parentElement.id;
+
+    if (col === "pendiente") {
+      document.getElementById("progreso").appendChild(tarea);
+    } 
+    else if (col === "progreso") {
+      document.getElementById("completado").appendChild(tarea);
+    }
+    else {
+      let eliminar = confirm("¿Eliminar esta tarea completada?");
+      if (eliminar) {
+        tarea.remove();
+      } else {
+        document.getElementById("pendiente").appendChild(tarea);
+      }
+    }
+
+    guardarDatos();
+  }
+</script>
+
+</body>
+</html>
